@@ -49,7 +49,11 @@
                stroke-linejoin: round; }
   .tasto.piccolo { width: 24px; height: 24px; }
   .tasto.piccolo svg { width: 16px; height: 16px; }
-  .scelte { display: flex; align-items: center; gap: 12px; margin: 8px 0; color: var(--tenue); }
+  .scelte { display: flex; align-items: center; margin: 8px 0; color: var(--tenue); }
+  .scelte .tasto { margin-right: 12px; }  /* niente «gap»: sugli iPhone più vecchi non c'è */
+  .scelte .tasto ~ .tasto { margin-left: 12px; }
+  .solo-chrome, .chrome .solo-safari { display: none !important; }
+  .chrome .solo-chrome { display: inline !important; }
   .aiuto { border-top: 1px dashed var(--tenue); padding-top: 8px; font-size: .95rem; line-height: 1.4; }
   .aiuto p { margin: 0 0 8px 0; }
   #installa .aiuto .en { font-size: .95rem; margin-top: 0; }
@@ -94,26 +98,26 @@
   </div>
 
   <details class="scheda" id="iphone" open>
-    <summary><h2>🍎 iPhone (Safari)</h2></summary>
+    <summary><h2>🍎 iPhone (<span class="solo-safari">Safari</span><span class="solo-chrome">Chrome</span>)</h2></summary>
     <ol>
-      <li>Nella barra di Safari tocca <b>il primo di questi che trovi</b>:
-          <span class="en">In the Safari bar, tap <b>the first of these you find</b>:</span>
+      <li><span class="solo-safari">In basso, nella barra di Safari, tocca <b>il primo di questi che trovi</b>:
+            <span class="en">At the bottom, in the Safari bar, tap <b>the first of these you find</b>:</span></span>
+          <span class="solo-chrome">Tocca <b>il quadrato con la freccia in su</b>, accanto all'indirizzo del sito:
+            <span class="en">Tap <b>the square with the arrow pointing up</b>, next to the website address:</span></span>
           <div class="scelte">
-            <span class="tasto" role="img" aria-label="il quadrato con la freccia in su (the square with the arrow pointing up)"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M8.500 10H6v11h12V10h-2.500" stroke-width="2"/></svg></span>/
-            <span class="tasto" role="img" aria-label="tre puntini (three dots)"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></span>/
-            <span class="tasto" role="img" aria-label="tre righe (three lines)"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+            <span class="tasto" role="img" aria-label="il quadrato con la freccia in su (the square with the arrow pointing up)"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M8.500 10H6v11h12V10h-2.500" stroke-width="2"/></svg></span><span class="solo-safari">/</span>
+            <span class="tasto solo-safari" role="img" aria-label="tre puntini (three dots)"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></span><span class="solo-safari">/</span>
+            <span class="tasto solo-safari" role="img" aria-label="tre righe (three lines)"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
           </div>
           Se poi vedi <b>«Condividi»</b>, toccalo.
-          <span class="en">If you then see <b>“Share”</b>, tap it.</span>
-          <span id="chrome-iphone" hidden>Sei in Chrome: il quadrato con la freccia è accanto all'indirizzo.
-          <span class="en">You are in Chrome: the square with the arrow is next to the address.</span></span></li>
+          <span class="en">If you then see <b>“Share”</b>, tap it.</span></li>
       <li>Tocca <b>«Aggiungi alla schermata Home»</b>. Non c'è? Scorri in basso o tocca <b>«Visualizza altro»</b>&nbsp;<span class="tasto piccolo" role="img" aria-label="freccia in giù (arrow pointing down)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke-width="2.6"/></svg></span>.
           <span class="en">Tap <b>“Add to Home Screen”</b>. Not there? Scroll down or tap <b>“View More”</b>.</span></li>
       <li>In alto a destra tocca <b>«Aggiungi»</b>: l'icona è pronta.
           <span class="en">Tap <b>“Add”</b> at the top right: the icon is ready.</span></li>
     </ol>
     <div class="aiuto">
-      <p><b>Non li trovi?</b> Tieni il dito fermo sull'indirizzo del sito: esce «Condividi».
+      <p class="solo-safari"><b>Non li trovi?</b> Tieni il dito fermo sull'indirizzo del sito: esce «Condividi».
          <span class="en"><b>Can't find them?</b> Press and hold the website address: “Share” appears.</span></p>
       <p><b>Sei dentro Instagram, WhatsApp o un'altra app?</b> Apri il link in Safari.
          <span class="en"><b>Inside Instagram, WhatsApp or another app?</b> Open the link in Safari.</span></p>
@@ -138,12 +142,13 @@
     var $ = function (id) { return document.getElementById(id); };
     document.documentElement.className = "istruzioni";
     // Che cosa mettere DAVANTI, letto dal nome del browser. Non decide mai che cosa si può leggere: l'altro telefono
-    // resta in una riga da toccare, e le istruzioni ci sono sempre tutte. Il numero di iOS non si guarda: da iOS 26
-    // Safari dichiara una versione vecchia.
+    // resta in una riga da toccare. L'unica cosa che cambia è il primo passo in Chrome per iPhone, che dice sempre il
+    // suo nome. Il numero di iOS non si guarda: da iOS 26 Safari dichiara una versione vecchia.
     var ua = navigator.userAgent || "", iphone = /iPhone|iPod/.test(ua), android = /Android/.test(ua);
     if (iphone) $("android").open = false;
     if (android) { $("iphone").open = false; $("iphone").parentNode.insertBefore($("android"), $("iphone")); }
-    if (/CriOS\//.test(ua)) $("chrome-iphone").hidden = false;
+    // in Chrome il quadrato sta accanto all'indirizzo, e i «•••» in basso sono un altro menu
+    if (/CriOS\//.test(ua)) document.documentElement.className += " chrome";
     // il browser dentro un'altra app: o dice il suo nome, o su iPhone non si presenta come «Safari» (Safari e Chrome sì)
     var altra = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|LinkedInApp|Snapchat|\bLine\/|\bGSA\//.test(ua)
              || (iphone && !/Safari\//.test(ua) && !navigator.standalone) || (android && /; wv\)/.test(ua));
