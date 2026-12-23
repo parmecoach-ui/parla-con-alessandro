@@ -24,15 +24,41 @@
          box-sizing: border-box; }
   a { color: var(--blu); font-size: 1.2rem; font-weight: 600; }
   #installa { display: none; max-width: 460px; text-align: left; }
-  #installa h1 { font-size: 1.35rem; margin: 12px 0 2px 0; text-align: center; }
+  /* Le istruzioni scorrono DENTRO la pagina: se scorresse la pagina, Safari rimpicciolirebbe la sua barra e il
+     bottone da toccare sparirebbe proprio mentre si legge dov'è. In fondo c'è aria: la barra copre gli ultimi punti. */
+  html.istruzioni, .istruzioni body { height: 100%; min-height: 0; overflow: hidden; }
+  .istruzioni body { display: block; padding: 0; }
+  .istruzioni #scorre { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow-y: auto; padding: 14px 16px 110px;
+                        -webkit-overflow-scrolling: touch; }
+  .istruzioni #installa { display: block; margin: 0 auto; }
+  .istruzioni #apro { display: none; }
+  #installa h1 { font-size: 1.3rem; margin: 8px 0 2px 0; text-align: center; }
   #installa .en { display: block; color: var(--tenue); font-size: 1rem; font-style: italic; margin-top: 2px; }
-  #installa img { display: block; width: 96px; height: 96px; border-radius: 22px; margin: 0 auto; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-  .scheda { background: var(--carta); border: 2px solid var(--bordo); border-radius: 18px; padding: 12px 16px; margin: 14px 0; }
-  .scheda h2 { font-size: 1.1rem; margin: 0 0 6px 0; }
-  .scheda ol { margin: 0; padding-left: 22px; line-height: 1.5; }
+  #installa img { display: block; width: 60px; height: 60px; border-radius: 14px; margin: 0 auto; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  .scheda { display: block; background: var(--carta); border: 2px solid var(--bordo); border-radius: 18px; padding: 10px 16px;
+            margin: 12px 0; }
+  .scheda h2 { display: inline; font-size: 1.1rem; margin: 0; }
+  .scheda summary { cursor: pointer; padding: 2px 0; }
+  .scheda ol { margin: 6px 0 0 0; padding-left: 22px; line-height: 1.45; }
   .scheda li { margin-bottom: 10px; }
   .apri { display: block; text-align: center; background: #2563eb; color: #ffffff; border-radius: 999px; padding: 12px 16px;
           text-decoration: none; margin-top: 6px; }
+  .tasto { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%;
+           border: 1.5px solid var(--tenue); color: var(--blu); vertical-align: middle; }
+  .tasto svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round;
+               stroke-linejoin: round; }
+  .tasto.piccolo { width: 24px; height: 24px; }
+  .tasto.piccolo svg { width: 16px; height: 16px; }
+  .scelte { display: flex; align-items: center; gap: 12px; margin: 8px 0; color: var(--tenue); }
+  .aiuto { border-top: 1px dashed var(--tenue); padding-top: 8px; font-size: .95rem; line-height: 1.4; }
+  .aiuto p { margin: 0 0 8px 0; }
+  #installa .aiuto .en { font-size: .95rem; margin-top: 0; }
+  .prima { border-color: var(--blu); }
+  .copia { display: block; width: 100%; box-sizing: border-box; font: inherit; font-weight: 600; color: #ffffff; background: #2563eb;
+           border: 0; border-radius: 999px; padding: 12px 16px; margin: 8px 0; }
+  .link { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--tenue); border-radius: 10px;
+          background: var(--carta); color: var(--testo); }
+  [hidden] { display: none !important; }
 </style>
 <script>
   var APP = "https://tutor-italiano-eorswoacmi3bddzgluxvqe.streamlit.app/";
@@ -51,23 +77,50 @@
   <p>Sto aprendo <b>Parla con Alessandro Online</b>…</p>
   <p><a href="https://tutor-italiano-eorswoacmi3bddzgluxvqe.streamlit.app/">Se non si apre, tocca qui</a></p>
 </div>
+<div id="scorre">
 <div id="installa">
   <img src="icona-192.png" alt="">
   <h1>📲 Metti «Alessandro» sulla schermata Home</h1>
-  <p class="en" style="text-align:center;margin:0">Add “Alessandro” to your Home screen: it opens with one tap, like any other app.</p>
-  <div class="scheda">
-    <h2>🍎 iPhone (Safari)</h2>
+  <p class="en" style="text-align:center;margin:0">Add “Alessandro” to your Home screen: it opens with one tap.</p>
+
+  <!-- solo dentro Instagram, Facebook e simili: lì l'icona non si può creare. Le altre istruzioni restano sotto -->
+  <div class="scheda prima" id="altra-app" hidden>
+    <h2>👉 Prima apri questa pagina in <span class="vero">Safari</span></h2>
+    <span class="en">First, open this page in <span class="vero">Safari</span>: here, inside another app, you can't add the icon.</span>
+    <button class="copia" id="copia" type="button">📋 Copia il link <span style="font-weight:400">(Copy the link)</span></button>
+    <input class="link" id="link" readonly hidden>
+    Poi apri <b class="vero">Safari</b> e incolla il link in alto o in basso, dove si scrive l'indirizzo.
+    <span class="en">Then open <b class="vero">Safari</b> and paste the link in the address bar.</span>
+  </div>
+
+  <details class="scheda" id="iphone" open>
+    <summary><h2>🍎 iPhone (Safari)</h2></summary>
     <ol>
-      <li>Tocca <b>Condividi</b>: il quadrato con la freccia che va in su.
-          <span class="en">Tap <b>Share</b>: the square with the arrow pointing up.</span></li>
-      <li>Scorri in basso e tocca <b>«Aggiungi alla schermata Home»</b>.
-          <span class="en">Scroll down and tap <b>“Add to Home Screen”</b>.</span></li>
+      <li>Nella barra di Safari tocca <b>il primo di questi che trovi</b>:
+          <span class="en">In the Safari bar, tap <b>the first of these you find</b>:</span>
+          <div class="scelte">
+            <span class="tasto" role="img" aria-label="il quadrato con la freccia in su (the square with the arrow pointing up)"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M8.500 10H6v11h12V10h-2.500" stroke-width="2"/></svg></span>/
+            <span class="tasto" role="img" aria-label="tre puntini (three dots)"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></span>/
+            <span class="tasto" role="img" aria-label="tre righe (three lines)"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+          </div>
+          Se poi vedi <b>«Condividi»</b>, toccalo.
+          <span class="en">If you then see <b>“Share”</b>, tap it.</span>
+          <span id="chrome-iphone" hidden>Sei in Chrome: il quadrato con la freccia è accanto all'indirizzo.
+          <span class="en">You are in Chrome: the square with the arrow is next to the address.</span></span></li>
+      <li>Tocca <b>«Aggiungi alla schermata Home»</b>. Non c'è? Scorri in basso o tocca <b>«Visualizza altro»</b>&nbsp;<span class="tasto piccolo" role="img" aria-label="freccia in giù (arrow pointing down)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke-width="2.6"/></svg></span>.
+          <span class="en">Tap <b>“Add to Home Screen”</b>. Not there? Scroll down or tap <b>“View More”</b>.</span></li>
       <li>In alto a destra tocca <b>«Aggiungi»</b>: l'icona è pronta.
           <span class="en">Tap <b>“Add”</b> at the top right: the icon is ready.</span></li>
     </ol>
-  </div>
-  <div class="scheda">
-    <h2>🤖 Android (Chrome)</h2>
+    <div class="aiuto">
+      <p><b>Non li trovi?</b> Tieni il dito fermo sull'indirizzo del sito: esce «Condividi».
+         <span class="en"><b>Can't find them?</b> Press and hold the website address: “Share” appears.</span></p>
+      <p><b>Sei dentro Instagram, WhatsApp o un'altra app?</b> Apri il link in Safari.
+         <span class="en"><b>Inside Instagram, WhatsApp or another app?</b> Open the link in Safari.</span></p>
+    </div>
+  </details>
+  <details class="scheda" id="android" open>
+    <summary><h2>🤖 Android (Chrome)</h2></summary>
     <ol>
       <li>Tocca i <b>tre puntini ⋮</b> in alto a destra.
           <span class="en">Tap the <b>three dots ⋮</b> at the top right.</span></li>
@@ -76,14 +129,39 @@
       <li>Tocca <b>«Aggiungi»</b>: l'icona è pronta.
           <span class="en">Tap <b>“Add”</b>: the icon is ready.</span></li>
     </ol>
-  </div>
+  </details>
   <a class="apri" href="https://tutor-italiano-eorswoacmi3bddzgluxvqe.streamlit.app/">▶️ Fatto! Apri l'app <span style="font-weight:400">(Done! Open the app)</span></a>
 </div>
+</div>
 <script>
-  if (INSTALLA) {
-    document.getElementById("apro").style.display = "none";
-    document.getElementById("installa").style.display = "block";
-  }
+  if (INSTALLA) (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    document.documentElement.className = "istruzioni";
+    // Che cosa mettere DAVANTI, letto dal nome del browser. Non decide mai che cosa si può leggere: l'altro telefono
+    // resta in una riga da toccare, e le istruzioni ci sono sempre tutte. Il numero di iOS non si guarda: da iOS 26
+    // Safari dichiara una versione vecchia.
+    var ua = navigator.userAgent || "", iphone = /iPhone|iPod/.test(ua), android = /Android/.test(ua);
+    if (iphone) $("android").open = false;
+    if (android) { $("iphone").open = false; $("iphone").parentNode.insertBefore($("android"), $("iphone")); }
+    if (/CriOS\//.test(ua)) $("chrome-iphone").hidden = false;
+    // il browser dentro un'altra app: o dice il suo nome, o su iPhone non si presenta come «Safari» (Safari e Chrome sì)
+    var altra = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|LinkedInApp|Snapchat|\bLine\/|\bGSA\//.test(ua)
+             || (iphone && !/Safari\//.test(ua) && !navigator.standalone) || (android && /; wv\)/.test(ua));
+    if (!altra) return;
+    var veri = document.querySelectorAll(".vero");
+    for (var i = 0; android && i < veri.length; i++) veri[i].textContent = "Chrome";
+    $("altra-app").hidden = false;
+    var link = location.origin + location.pathname + "?installa";
+    $("copia").onclick = function () {
+      function fatto() { $("copia").textContent = "✅ Copiato! (Copied!)"; }
+      function aMano() {  // non si lascia copiare: il link si mostra, già scelto
+        $("link").hidden = false; $("link").value = link; $("link").focus(); $("link").select();
+        try { if (document.execCommand("copy")) fatto(); } catch (e) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(fatto, aMano);
+      else aMano();
+    };
+  })();
 </script>
 </body>
 </html>
